@@ -1,0 +1,5 @@
+# Raw Ed25519 signature blobs (64 bytes) and release archives are binary.
+# Without this, a signature without NUL bytes that happens to contain trailing
+# 0x20/0x09 before 0x0a/EOF causes `git diff --cached --check` to reject it.
+*.sig binary
+*.tar.gz binary
