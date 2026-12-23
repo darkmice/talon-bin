@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "release_tag": "v0.1.56",
+  "release_tag": "v0.1.57",
   "channel": "enterprise-core",
   "talon_bin_source": "workflow HEAD recorded in each signed manifest; a commit cannot hash a lock file that contains its own hash",
   "core": {
     "repository": "https://github.com/darkmice/talon-core",
-    "tag": "v0.1.3",
-    "commit": "441e9f59fc0208fe30f21638fbd32fa60e361aad",
-    "cargo_version": "0.1.3",
-    "cargo_lock_sha256": "d1ba8a7638a60913862882c3d8f4f73ca5218e1d488d19d06e19d437ad81cf59"
+    "tag": "v0.1.4",
+    "commit": "7fc72c8d1f50a2d65b36549719d59f2af65ed7eb",
+    "cargo_version": "0.1.4",
+    "cargo_lock_sha256": "72d8ec9f30e9bdb413cbc11c734f5e8de63c67620161649f146cfb359adf7966"
   },
   "abi": {
     "profile": "talon-native-c",
@@ -54,7 +54,7 @@
   },
   "runtime_attestation": {
     "status": "ready",
-    "reason": "Pinned Core 0.1.3 complete-data aggregates after reopen; four-target 45+14 Core, signed native and embedded runtime regressions are mandatory before promotion.",
+    "reason": "Pinned Core 0.1.4 (MVCC non-blocking SQL reads, HNSW vec_distance pushdown, SQL PK hot-path optimization, FTS persisted analyzer + cache, optional tui/fts-chinese/encryption features, and full-engine hardening); four-target Core, signed native, and embedded runtime regressions are mandatory before promotion.",
     "manifest_version": 2,
     "abi_profile": "talon-native-c",
     "abi_version": 1,
