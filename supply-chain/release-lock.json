@@ -5,10 +5,10 @@
   "talon_bin_source": "workflow HEAD recorded in each signed manifest; a commit cannot hash a lock file that contains its own hash",
   "core": {
     "repository": "https://github.com/darkmice/talon-core",
-    "tag": "v0.1.4",
-    "commit": "7fc72c8d1f50a2d65b36549719d59f2af65ed7eb",
-    "cargo_version": "0.1.4",
-    "cargo_lock_sha256": "72d8ec9f30e9bdb413cbc11c734f5e8de63c67620161649f146cfb359adf7966"
+    "tag": "v0.1.5",
+    "commit": "d8750f2d4c79cd2b47e44c9572ee6b2e022a7e65",
+    "cargo_version": "0.1.5",
+    "cargo_lock_sha256": "f1df2fed6354bc1337d08c1c5bb7e3d38609c2660949c0c269e0493d526ea336"
   },
   "abi": {
     "profile": "talon-native-c",
@@ -54,7 +54,7 @@
   },
   "runtime_attestation": {
     "status": "ready",
-    "reason": "Pinned Core 0.1.4 (MVCC non-blocking SQL reads, HNSW vec_distance pushdown, SQL PK hot-path optimization, FTS persisted analyzer + cache, optional tui/fts-chinese/encryption features, and full-engine hardening); four-target Core, signed native, and embedded runtime regressions are mandatory before promotion.",
+    "reason": "Pinned Core 0.1.5 (structured SQL constraint machine codes unique_violation/foreign_key_violation/not_null_violation/check_violation across Rust/C FFI/HTTP/TCP/PgWire, SQLite-style epoch-coherent compiled query plans & lossless covering indexes, TX savepoint undo-log + BTreeMap index overlay, zero-serde_json binary serialization, HTTP/TCP blocking accept + Keep-Alive, Store-scoped HNSW graph cache + atomic insert_batch); four-target Core, signed native, and embedded runtime regressions are mandatory before promotion.",
     "manifest_version": 2,
     "abi_profile": "talon-native-c",
     "abi_version": 1,

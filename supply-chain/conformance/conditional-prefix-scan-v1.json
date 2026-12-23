@@ -8,7 +8,7 @@
     "implementation_pull_request": 11,
     "implementation_commit": "2f337f524d0edc2dd2a7720b84aa8f036591b61e",
     "merge_commit": "ad0ee98d445193f2c1e3345ca531108ddfa943bd",
-    "release_identity": {"tag": "v0.1.4", "commit": "7fc72c8d1f50a2d65b36549719d59f2af65ed7eb"}
+    "release_identity": {"tag": "v0.1.5", "commit": "d8750f2d4c79cd2b47e44c9572ee6b2e022a7e65"}
   },
   "sdk": {
     "repository": "https://github.com/darkmice/talon-sdk-go",

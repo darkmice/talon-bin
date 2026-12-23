@@ -181,7 +181,7 @@ jobs:
 
           Four platform-specific full and runtime-only Core bundles plus HTTP Server archives, signed with Ed25519.
 
-          Core 0.1.4 delivers non-blocking MVCC concurrent SQL reads during active write transactions, HNSW pushdown for `ORDER BY vec_distance(...) LIMIT k`, SQL PK point-select hot-path acceleration, persisted per-index FTS analyzers with Store-level caching, lean default library dependencies (78 crates with optional `tui`, `fts-chinese`, and pure-Rust `encryption` features), and full-engine correctness hardening. All four-target Core, signed native, GoFrame, HTTP SQL, UNIQUE, and reopen-aggregate regressions remain required and verified.
+          Core 0.1.5 splits SQL constraint violations into stable machine codes (`unique_violation`, `foreign_key_violation`, `not_null_violation`, `check_violation`) across Rust API, Native C FFI (binary and JSON context), HTTP `/api/sql`, TCP JSON-RPC, and PgWire (`23505`/`23503`/`23502`/`23514`), and delivers SQLite-style epoch-coherent compiled query plans & lossless covering index scans, TX savepoint undo-log + BTreeMap index overlay, zero-`serde_json` binary serialization, HTTP/TCP blocking accept + Keep-Alive, and Store-scoped HNSW graph cache + atomic `insert_batch`. All four-target Core, signed native, GoFrame, HTTP SQL, UNIQUE/FK/NOT NULL/CHECK constraint, and reopen-aggregate regressions remain required and verified.
           Core: `{lock['core']['tag']}` at `{lock['core']['commit']}`.
           Talon-bin source: `{os.environ['SOURCE_COMMIT']}`.
           Signing public-key DER SHA-256: `{lock['signing']['public_key_sha256']}`.

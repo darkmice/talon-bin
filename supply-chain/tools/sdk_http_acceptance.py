@@ -74,7 +74,7 @@ def main():
             child = start(log)
             try:
                 rejection = request("INSERT INTO restart_uq VALUES(2,11)")
-                assert not rejection["ok"] and "UNIQUE" in rejection["error"]
+                assert not rejection["ok"] and rejection.get("code") == "unique_violation" and "UNIQUE" in rejection["error"]
                 rows = request("SELECT id,checked_at FROM restart_uq")
                 assert rows["ok"] and len(rows["data"]["rows"]) == 1
             finally:
