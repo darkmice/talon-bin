@@ -17,14 +17,13 @@ readme = "README.md"
 
 [dependencies]
 # Core engine (public API)
-talon = { git = "https://github.com/darkmice/talon-core", rev = "441e9f59fc0208fe30f21638fbd32fa60e361aad" }
+talon = { git = "https://github.com/darkmice/talon-core", rev = "82b3f5ec18f69eb99535235f3456d776763f42d4" }
 
 # LLM engine — unified provider abstraction (Phase 1 migration)
 talon-llm = { path = "../talon-llm" }
 
 # AI-specific dependencies
 tiktoken-rs = "0.6"
-reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
 lru = "0.12"
 tokio = { version = "1", features = ["rt", "macros", "fs", "time"] }
 tokio-util = "0.7"
@@ -49,3 +48,7 @@ serial_test = "3"
 name = "talon_ai"
 path = "src/lib.rs"
 crate-type = ["rlib"]
+
+[features]
+default = []
+experimental_expression_evolution = []

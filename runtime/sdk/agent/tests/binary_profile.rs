@@ -163,7 +163,7 @@ async fn admitted_binary_preserves_shared_store_callbacks_stream_and_cancel() {
         .expect("verified binary environment required; no skips or source fallback");
     assert_eq!(
         identity["core"]["git_commit"],
-        "441e9f59fc0208fe30f21638fbd32fa60e361aad"
+        "82b3f5ec18f69eb99535235f3456d776763f42d4"
     );
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("db");
@@ -173,8 +173,23 @@ async fn admitted_binary_preserves_shared_store_callbacks_stream_and_cancel() {
         .unwrap();
     let session = talon::SessionId::new();
     db.run_sql_param_as(session, "BEGIN", &[]).unwrap();
+    db.run_sql_param_as(
+        session,
+        "INSERT INTO host_receipts (id, content) VALUES (?, ?)",
+        &[talon::Value::Integer(99), talon::Value::Text("uncommitted".into())],
+    )
+    .unwrap();
+    // Core v0.1.5 snapshot reads never see uncommitted writes from another session.
+    assert_eq!(
+        peer.run_sql("SELECT COUNT(*) FROM host_receipts").unwrap(),
+        vec![vec![talon::Value::Integer(0)]]
+    );
+    // Concurrent writes from another session on the same shared Store still fail with Busy.
     assert!(matches!(
-        peer.run_sql("SELECT COUNT(*) FROM host_receipts"),
+        peer.run_sql_param(
+            "INSERT INTO host_receipts (id, content) VALUES (?, ?)",
+            &[talon::Value::Integer(100), talon::Value::Text("conflict".into())],
+        ),
         Err(talon::Error::Busy(_))
     ));
     db.run_sql_param_as(session, "ROLLBACK", &[]).unwrap();

@@ -42,6 +42,7 @@ impl From<talon::Error> for Failure {
             talon::Error::Busy(_) => "busy",
             talon::Error::SqlResultIndeterminate { .. } => "result_indeterminate",
             talon::Error::SqlDurability { .. } => "durability",
+            talon::Error::SqlConstraint { kind, .. } => kind.as_str(),
             _ => "sql_error",
         };
         Self {

@@ -1,6 +1,6 @@
 [package]
 name = "talon-native-runtime"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.92"
 publish = false
@@ -11,7 +11,7 @@ talon = { path = ".sources/talon-core" }
 name = "talon_runtime"
 crate-type = ["cdylib", "rlib"]
 [dependencies]
-talon = { git = "https://github.com/darkmice/talon-core", rev = "441e9f59fc0208fe30f21638fbd32fa60e361aad" }
+talon = { git = "https://github.com/darkmice/talon-core", rev = "82b3f5ec18f69eb99535235f3456d776763f42d4" }
 talon-agent = { path = ".sources/talon-agent" }
 talon-ai = { path = ".sources/talon-ai" }
 talon-llm = { path = ".sources/talon-llm" }

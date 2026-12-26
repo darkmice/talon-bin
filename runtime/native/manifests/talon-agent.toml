@@ -16,12 +16,13 @@ readme = "README.md"
 
 [features]
 default = []
+legacy_control_contracts = []
 soul = []
 sandbox = []
 trace = []
-# Off by default: registers the `runSubagent` tool so the LLM can delegate
-# sub-tasks. Disabled until recursive AgentRunner isolation lands, because the
-# current handler only returns mocked data (see agent_tools::handle_run_subagent).
+decision_worker = []
+# Deprecated no-op compatibility flag: `run_subagent` is now always registered
+# with real isolated recursive execution via `crate::agent::subagent`.
 experimental_subagent = []
 # Off by default: registers the `run_notebook_cell` tool. Disabled until real
 # talon-sandbox execution is wired in, because the current handler returns a
@@ -32,10 +33,10 @@ full = []
 
 [dependencies]
 # Talon ecosystem (硬依赖)
-talon = { git = "https://github.com/darkmice/talon-core", rev = "441e9f59fc0208fe30f21638fbd32fa60e361aad" }
+talon = { git = "https://github.com/darkmice/talon-core", rev = "82b3f5ec18f69eb99535235f3456d776763f42d4" }
 talon-ai = { path = "../talon-ai" }
 talon-llm = { path = "../talon-llm" }
-talon-session = { git = "https://github.com/darkmice/talon-session", rev = "190a61eb55e311a05c9f33b608405bedea55204c" }
+talon-session = { git = "https://github.com/darkmice/talon-session", rev = "5448fc560790bf5e81181a9154357878667709ef" }
 
 # 可选增强 (feature-gated)
 
@@ -56,6 +57,8 @@ dunce = "1.0.5"
 dirs = "6.0.0"
 tokio-util = "0.7.13"
 sha2 = "0.10"
+arc-swap = "1.9"
+hex = "0.4"
 # Credential proxy — HTTP server for secrets isolation
 hyper = { version = "1", features = ["http1", "server", "client"] }
 hyper-util = { version = "0.1", features = ["tokio", "client", "client-legacy", "http1"] }
