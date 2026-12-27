@@ -32,3 +32,32 @@ impl From<talon_runtime_transport::Error> for LlmError {
         Self::ProviderError(error.to_string())
     }
 }
+
+/// 脱敏 URL 用于日志/Debug 输出：剥离 userinfo、query string 与 fragment。
+pub(crate) fn redact_url_for_log(raw: &str) -> String {
+    let Some(scheme_end) = raw.find("://") else {
+        return "<redacted-invalid-url>".to_string();
+    };
+    let scheme = &raw[..scheme_end];
+    if scheme.is_empty()
+        || !scheme
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+    {
+        return "<redacted-invalid-url>".to_string();
+    }
+    let after_scheme = &raw[scheme_end + 3..];
+    let no_frag = after_scheme.split('#').next().unwrap_or("");
+    let no_query = no_frag.split('?').next().unwrap_or("");
+    let (authority, path) = match no_query.find('/') {
+        Some(idx) => (&no_query[..idx], &no_query[idx..]),
+        None => (no_query, ""),
+    };
+    let host_port = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host)| host);
+    if host_port.is_empty() {
+        return "<redacted-invalid-url>".to_string();
+    }
+    format!("{scheme}://{host_port}{path}")
+}

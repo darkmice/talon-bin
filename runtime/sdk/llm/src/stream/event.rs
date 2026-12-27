@@ -64,6 +64,20 @@ pub enum StreamEvent {
         #[serde(skip_serializing_if = "Option::is_none")]
         thinking_id: Option<String>,
     },
+    /// 推理/思考连续性元数据（Anthropic `signature`/`redacted_thinking`、
+    /// OpenAI Responses / xAI `encrypted_content`、来源厂商标记）。
+    ThinkingMetadata {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        thinking_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        signature: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        redacted_data: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        encrypted_content: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        provider_origin: Option<String>,
+    },
 
     // ── 工具调用 ─────────────────────────
     /// 工具调用开始。
@@ -78,6 +92,11 @@ pub enum StreamEvent {
         tool_call_id: String,
         tool_name: String,
         arguments: String,
+    },
+    /// 工具调用扩展元数据（例如 Gemini OpenAI 兼容层 `extra_content.google.thought_signature`）。
+    ToolCallMetadata {
+        tool_call_id: String,
+        extra_content: serde_json::Value,
     },
     /// 工具执行结果（从 Agent 侧回注的结果，不是 LLM 生成的）。
     ToolResult {
@@ -97,6 +116,12 @@ pub enum StreamEvent {
         /// 费率通常为普通 input_tokens 的 0.1x。
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cached_input_tokens: Option<u32>,
+    },
+    /// Provider 上报的 Prompt caching 细项与计费口径。
+    PromptCacheUsage {
+        cache_read_input_tokens: u32,
+        cache_creation_input_tokens: u32,
+        accounting: CacheAccounting,
     },
     /// 成本更新。
     CostUpdate {
@@ -132,6 +157,17 @@ pub enum StreamEvent {
     // ── Agent 集成 ─────────────────────────
     /// Agent 循环轮次标记。
     IterationStart { iteration: u32 },
+}
+
+/// Prompt caching token 计数口径。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CacheAccounting {
+    /// `input_tokens` already includes `cached_input_tokens` (OpenAI / default).
+    #[default]
+    Inclusive,
+    /// `input_tokens` excludes `cache_read_input_tokens` and `cache_creation_input_tokens` (Anthropic).
+    Additive,
 }
 
 /// 完成原因。

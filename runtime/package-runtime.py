@@ -49,7 +49,7 @@ def main():
     for name in ['native-tests.log','sdk-profile.log']:
         path=args.evidence/name;require(path.is_file(),'Missing acceptance evidence: '+name)
         log=path.read_text();require('test result: ok.' in log and 'test result: FAILED' not in log and 'error: could not compile' not in log,'Failed acceptance evidence: '+name)
-        if name=='native-tests.log':require('4 passed; 0 failed' in log,'Incomplete native ABI coverage')
+        if name=='native-tests.log':require('6 passed; 0 failed' in log,'Incomplete native ABI coverage')
         else:
             for test in ['admitted_binary_preserves_shared_store_callbacks_stream_and_cancel','real_native_provider_preserves_stream_transport_http_errors_and_file_policy']:require(test+' ... ok' in log,'Incomplete SDK native coverage')
         evidence[name]=record(path)
@@ -70,7 +70,7 @@ def main():
     sbom={'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'metadata':{'component':{'type':'library','name':'talon-native-runtime','version':native['runtimeVersion']},'properties':[{'name':'talon:scope','value':'resolved native build and test dependency graph'}]},'components':sorted(components,key=lambda item:(item['name'],item['version']))}
     sbom_path=args.output/(prefix+'.sbom.cdx.json');sbom_path.write_text(json.dumps(sbom,sort_keys=True,separators=(',',':'))+'\n')
     inventory=args.output/(prefix+'.licenses.json');inventory.write_text(json.dumps([{'name':item['name'],'version':item['version'],'declaredLicense':item['properties'][1]['value']} for item in sbom['components']],sort_keys=True,separators=(',',':'))+'\n')
-    acceptance=args.output/(prefix+'.acceptance.json');acceptance.write_text(json.dumps({'producerCommit':commit,'target':args.target,'nativeAbiTests':4,'sdkIntegrationTests':2,'publicOnlyConsumer':True,'workflowRunId':os.environ.get('GITHUB_RUN_ID'),'logs':evidence},sort_keys=True,separators=(',',':'))+'\n')
+    acceptance=args.output/(prefix+'.acceptance.json');acceptance.write_text(json.dumps({'producerCommit':commit,'target':args.target,'nativeAbiTests':6,'sdkIntegrationTests':2,'publicOnlyConsumer':True,'workflowRunId':os.environ.get('GITHUB_RUN_ID'),'logs':evidence},sort_keys=True,separators=(',',':'))+'\n')
     library_name='libtalon_runtime.dylib' if args.target.startswith('macos') else 'libtalon_runtime.so'
     entries={library_name:args.library.resolve(),'talon_runtime.h':ROOT/'native/include/talon_runtime.h','sources.lock.json':ROOT/'native/sources.lock.json','LICENSE':repo/'LICENSE','NOTICE':repo/'NOTICE',sbom_path.name:sbom_path,inventory.name:inventory,acceptance.name:acceptance}
     members=[]

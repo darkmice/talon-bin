@@ -42,6 +42,8 @@ pub struct AgentRunRequest {
     pub input_parts: Option<Vec<talon_llm::ChatMessagePart>>,
     #[serde(default)]
     pub max_tokens: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_window: Option<u32>,
     pub tools: Vec<tool::ToolDefinition>,
     pub skills: SkillSelection,
     pub system_prompt: Option<String>,
@@ -65,6 +67,7 @@ impl AgentRunRequest {
             input: input.into(),
             input_parts: None,
             max_tokens: None,
+            context_window: None,
             tools: vec![],
             skills: SkillSelection::Auto,
             system_prompt: None,
@@ -94,6 +97,10 @@ impl AgentRunRequestBuilder {
     }
     pub fn max_tokens(mut self, tokens: u32) -> Self {
         self.0.max_tokens = Some(tokens);
+        self
+    }
+    pub fn context_window(mut self, tokens: u32) -> Self {
+        self.0.context_window = Some(tokens);
         self
     }
     pub fn skills(mut self, skills: SkillSelection) -> Self {

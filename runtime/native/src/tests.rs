@@ -161,3 +161,88 @@ fn provider_prepare_borrows_wire_json_with_arbitrary_precision_and_rejects_missi
     assert_eq!(err.code, "invalid_request");
     assert!(!err.message.contains("sk-canary-test"));
 }
+
+#[test]
+fn stream_event_contract_roundtrips_thinking_metadata_and_all_new_variants() {
+    use talon_llm::{meter::CacheAccounting, stream::FinishReason, StreamEvent};
+    let cases = vec![
+        StreamEvent::StreamStart {
+            model: "fixture".into(),
+            request_id: "req-1".into(),
+        },
+        StreamEvent::ThinkingStart { thinking_id: None },
+        StreamEvent::ThinkingMetadata {
+            thinking_id: None,
+            signature: Some("sig-1".into()),
+            redacted_data: None,
+            encrypted_content: Some("enc-1".into()),
+            provider_origin: Some("openai_compat".into()),
+        },
+        StreamEvent::ThinkingDelta {
+            text: "provided reasoning".into(),
+            thinking_id: None,
+        },
+        StreamEvent::ThinkingEnd { thinking_id: None },
+        StreamEvent::ToolCallMetadata {
+            tool_call_id: "call-1".into(),
+            extra_content: json!({"google": {"thought_signature": "ts-1"}}),
+        },
+        StreamEvent::PromptCacheUsage {
+            cache_read_input_tokens: 120,
+            cache_creation_input_tokens: 40,
+            accounting: CacheAccounting::Additive,
+        },
+        StreamEvent::PromptCacheUsage {
+            cache_read_input_tokens: 64,
+            cache_creation_input_tokens: 0,
+            accounting: CacheAccounting::Inclusive,
+        },
+        StreamEvent::StreamEnd {
+            finish_reason: FinishReason::Stop,
+        },
+    ];
+    for native_event in cases {
+        let wire = agent::event(talon_agent::AgentEvent::LlmStream(native_event));
+        assert!(
+            matches!(wire, sdk_agent::AgentEvent::LlmStream(_)),
+            "StreamEvent variant failed to map across native->SDK contract: {wire:?}"
+        );
+        // Round-trip back into native talon_llm::StreamEvent as HostProvider does.
+        if let sdk_agent::AgentEvent::LlmStream(sdk_event) = wire {
+            let encoded = serde_json::to_value(&sdk_event).unwrap();
+            let decoded: StreamEvent = serde_json::from_value(encoded).unwrap();
+            let reencoded = serde_json::to_value(&decoded).unwrap();
+            assert_eq!(reencoded, serde_json::to_value(&sdk_event).unwrap());
+        }
+    }
+}
+
+#[test]
+fn agent_context_window_prefers_explicit_then_model_info() {
+    let models = vec![talon_llm::ModelInfo {
+        id: "chat".into(),
+        display_name: "Chat".into(),
+        vendor: "configured".into(),
+        family: "configured".into(),
+        version: "1".into(),
+        max_input_tokens: 60000,
+        max_output_tokens: 5536,
+        context_window: 65536,
+        input_price_per_m: 0.0,
+        output_price_per_m: 0.0,
+        capabilities: Default::default(),
+    }];
+    assert_eq!(
+        agent::resolve_context_window(Some(131072), &models, "chat"),
+        Some(131072)
+    );
+    assert_eq!(
+        agent::resolve_context_window(None, &models, "chat"),
+        Some(65536)
+    );
+    assert_eq!(
+        agent::resolve_context_window(Some(0), &models, "chat"),
+        Some(65536)
+    );
+    assert_eq!(agent::resolve_context_window(None, &models, "unknown"), None);
+}

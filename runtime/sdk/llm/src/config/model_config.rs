@@ -47,7 +47,7 @@ impl std::fmt::Debug for ProviderConfig {
         f.debug_struct("ProviderConfig")
             .field("id", &self.id)
             .field("display_name", &self.display_name)
-            .field("api_base", &self.api_base)
+            .field("api_base", &crate::redact_url_for_log(&self.api_base))
             .field("api_key", &"***")
             .field("models", &self.models)
             .field("protocol", &self.protocol)

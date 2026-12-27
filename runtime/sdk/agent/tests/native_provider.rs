@@ -118,6 +118,58 @@ async fn real_native_provider_preserves_stream_transport_http_errors_and_file_po
         .iter()
         .any(|event| matches!(event,TransportObservation::BodyChunk{bytes} if *bytes>0)));
     drop(observations);
+
+    // Regression: OpenAI-compat SSE carrying delta.reasoning_content emits
+    // ThinkingMetadata after ThinkingStart and must decode cleanly through the SDK.
+    for reasoning_body in [
+        "data: {\"model\":\"fixture\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"provided reasoning\",\"content\":\"完整尾句。\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+        "data: {\"model\":\"fixture\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"provided reasoning\"},\"finish_reason\":null}]}\n\ndata: {\"model\":\"fixture\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"完整尾句。\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+    ] {
+        let (base, server) = fixture(200, reasoning_body.to_string());
+        let provider = OpenAICompatibleProvider::new(config(base), vec![]);
+        let mut stream = tokio::time::timeout(
+            Duration::from_secs(10),
+            provider.complete(
+                CompletionRequest::new("fixture", "hello"),
+                CancellationToken::new(),
+            ),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let mut events = Vec::new();
+        while let Some(event) = tokio::time::timeout(Duration::from_secs(10), stream.next())
+            .await
+            .unwrap()
+        {
+            if let StreamEvent::StreamError { error, .. } = &event {
+                panic!("reasoning SSE stream error: {error}");
+            }
+            events.push(event);
+        }
+        server.join().unwrap();
+        let text: String = events
+            .iter()
+            .filter_map(|e| match e {
+                StreamEvent::TextDelta { text } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(text, "完整尾句。");
+        assert!(events.iter().any(|e| matches!(
+            e,
+            StreamEvent::ThinkingDelta { text, .. } if text == "provided reasoning"
+        )));
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, StreamEvent::ThinkingMetadata { .. })));
+        assert!(matches!(
+            events.last(),
+            Some(StreamEvent::StreamEnd {
+                finish_reason: talon_llm::stream::FinishReason::Stop
+            })
+        ));
+    }
     let (base, server) = fixture(
         401,
         "{\"error\":{\"message\":\"fixture unauthorized\"}}".into(),

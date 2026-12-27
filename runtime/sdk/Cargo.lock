@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "talon-agent-sdk"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "talon-core-sdk"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "talon-llm-sdk"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures",
@@ -463,7 +463,7 @@ dependencies = [
 
 [[package]]
 name = "talon-runtime-transport"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures",

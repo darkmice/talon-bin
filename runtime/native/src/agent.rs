@@ -44,17 +44,18 @@ pub(super) fn inject(op: &Operation, command: sdk_agent::HitlCommand) -> Result<
         failure("Native HITL channel is closed")
     })
 }
-fn event(event: talon_agent::AgentEvent) -> WireEvent {
+pub(super) fn event(event: talon_agent::AgentEvent) -> WireEvent {
     use talon_agent::AgentEvent::*;
     match event {
         RunStart { session_id, model } => WireEvent::RunStart { session_id, model },
         IterationStart { iteration } => WireEvent::IterationStart { iteration },
-        LlmStream(event) => WireEvent::LlmStream(
-            serde_json::from_value(
-                serde_json::to_value(event).expect("serializable stream contract"),
-            )
-            .expect("matching SDK stream contract"),
-        ),
+        LlmStream(event) => serde_json::to_value(event)
+            .ok()
+            .and_then(|value| serde_json::from_value(value).ok())
+            .map(WireEvent::LlmStream)
+            .unwrap_or_else(|| WireEvent::Observation {
+                name: "unmapped_llm_stream_event".into(),
+            }),
         ThinkingPart { thought } => WireEvent::ThinkingPart { thought },
         SkillsActivated { skill_ids } => WireEvent::SkillsActivated { skill_ids },
         LimitReached { kind, action } => WireEvent::LimitReached { kind, action },
@@ -127,6 +128,20 @@ async fn project(op: &Arc<Operation>, value: talon_agent::AgentEvent) -> Result<
             .await
     }
 }
+pub(super) fn resolve_context_window(
+    explicit: Option<u32>,
+    models: &[talon_llm::ModelInfo],
+    model_id: &str,
+) -> Option<u32> {
+    explicit.filter(|&w| w > 0).or_else(|| {
+        models
+            .iter()
+            .find(|m| m.id == model_id)
+            .map(|m| m.context_window)
+            .filter(|&w| w > 0)
+    })
+}
+
 pub(super) fn prepare(request: &Value) -> Result<Job> {
     let database = database(request)?;
     let input: sdk_agent::AgentRunRequest = serde_json::from_value(request["request"].clone())?;
@@ -138,6 +153,7 @@ pub(super) fn prepare(request: &Value) -> Result<Job> {
     if input.input.len() > 1024 * 1024 || input.tools.len() > 512 || skills.len() > 512 {
         return Err(failure("Agent request exceeds profile limits"));
     }
+    let context_window = resolve_context_window(input.context_window, &models, &input.model);
     let tools = serde_json::from_value(serde_json::to_value(&input.tools)?)?;
     Ok(Box::new(move |op| {
         Box::pin(async move {
@@ -175,6 +191,9 @@ pub(super) fn prepare(request: &Value) -> Result<Job> {
             }
             if let Some(tokens) = input.max_tokens {
                 request = request.max_tokens(tokens);
+            }
+            if let Some(window) = context_window {
+                request = request.context_window(window);
             }
             let mut runner = AgentRunner::new(database.core.store_ref())
                 .map_err(|_| failure("Cannot initialize native Agent"))?;

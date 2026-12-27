@@ -296,10 +296,15 @@ pub enum ImageSource {
 impl std::fmt::Debug for ImageSource {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ImageSource::Url { url } => f.debug_struct("Url").field("url", url).finish(),
+            ImageSource::Url { url } => f
+                .debug_struct("Url")
+                .field("url", &crate::redact_url_for_log(url))
+                .finish(),
             ImageSource::Base64 { data } => {
-                let preview = if data.len() > 64 {
-                    format!("{}…({} bytes)", &data[..64], data.len())
+                let mut chars = data.chars();
+                let preview: String = chars.by_ref().take(64).collect();
+                let preview = if chars.next().is_some() {
+                    format!("{}…({} bytes)", preview, data.len())
                 } else {
                     data.clone()
                 };
@@ -364,8 +369,9 @@ pub enum ChatMessagePart {
     /// 思考/推理过程。
     #[serde(rename = "thinking")]
     Thinking {
+        #[serde(default)]
         text: String,
-        #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         thinking_id: Option<String>,
     },
 

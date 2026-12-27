@@ -13,15 +13,15 @@
         "sourceMode": "git_commit",
         "srcSha256": "ab8641dcd1bbfe489297201743d5b8eb550bb85e7de159328f6f7b0acc3dd0be",
         "commit": "2a50521995216bd63fe45f93f51f8ced0656266a",
-        "manifestSha256": "54e4ab9947a08ee6543d13917be31a56a6aaa23358fe1d16921211bb2ab3c750"
+        "manifestSha256": "3dfd6e8853343276fb0c187691f3d578b3493d8109bb88965f67b5cd4e7ae449"
       },
       {
         "name": "talon-ai",
         "repository": "darkmice/talon-ai",
         "baseCommit": "fb9fc7fc63230427b8b2b04feb1d4d97a9dac936",
         "sourceMode": "git_commit",
-        "srcSha256": "c2abb2b9f8d4faa5e713322cd02e26fdb3a06763795169125ea29b0503bc36ed",
-        "commit": "39bf4abd60a16f6db601d377a3d5e4ae3ae0c36f",
+        "srcSha256": "c9b648fca018392ca33d104e9ed0cf25e904336c572b4320500fcd7547059da5",
+        "commit": "9152f63a820a2106188b2919ca941811b943e914",
         "manifestSha256": "8e3dc914c5b6b0d82f0532c40a707c46d88680240dc1af1f6265ea866c8575cb"
       },
       {
@@ -37,7 +37,7 @@
   },
   "sdkFiles": {
     "sdk/agent/src/hitl.rs": "d0f5781d80b9b0865d8080a09b8f188180a2fa42ce7cbe346862fb6034c55f18",
-    "sdk/agent/src/lib.rs": "2a3de27ead9f24c56ea9bcd0de48d89faefdf5c2a1549a82310400572155e6c6",
+    "sdk/agent/src/lib.rs": "a17f2d7e6f2c84940d335980200646fdad93978f3845b09fcd1fe10312be3491",
     "sdk/agent/src/runner.rs": "1f729614c2db0455e064c46058fa65e3b858c3c1952966d02428a596cad5f2cd",
     "sdk/agent/src/security.rs": "330f7f54b40c55f8b2ae1c901f7accfa1cc31f149504572df8a73e41a62dccb1",
     "sdk/agent/src/skill/local.rs": "bda08d3dc7b321f0bec2ca486f0dd770c33a7e3d7994874b1196e79abf551204",
@@ -47,19 +47,19 @@
     "sdk/agent/src/tool/definition.rs": "c4b19f0f53c1cdfca12af3ae18dc5be6d3160f9a4d39c6404591c5660909e37c",
     "sdk/agent/src/tool/image.rs": "1ccddd06fcf5dd3ea0899756a439f7d904a875c0d172e390f986096ac545cad8",
     "sdk/agent/src/tool/mod.rs": "9240c98b294a688dd73f2c34cf82caf395264f766c04afa91bedeb5bfc5b3cd3",
-    "sdk/agent/tests/binary_profile.rs": "0a95832a0ce136257118feb7fb2551dcb1faa134a22798dbffab2664d3f85578",
-    "sdk/agent/tests/native_provider.rs": "c61f04d5bfbd845e13abeab2d8f318bd5beec11b962e199f1f4fc01acee5de7e",
+    "sdk/agent/tests/binary_profile.rs": "66c002391234eab6899fd4dfb31d538f4dd82bbe802e1f7374b56820df911345",
+    "sdk/agent/tests/native_provider.rs": "fc6d48f0f1ec765d9fdcb6b51ef297c62f9ae7cc8a7e0798ee97677fba99c7cd",
     "sdk/core/src/lib.rs": "57d8653fa85454d15bd9d04e5a88a966949656ac34b6676fe8694f128d79bc8b",
     "sdk/core/src/value.rs": "58ee97d4b172ce30dfd464cc8ce7d05d42434158e6ee8f55f637f1b6dfe64491",
     "sdk/llm/src/config/mod.rs": "a6463203182ce1228960f5d6d42a9162e275d78c9d66613004ee5bed81213d97",
-    "sdk/llm/src/config/model_config.rs": "c8f2ded2747ea43a2adbb84b1fdb5241393a685b9e7d803af4ee0cd658931ba8",
+    "sdk/llm/src/config/model_config.rs": "2245bc566ad912c67097463b78a762ddd02e974b052acff34edd1ec6572c9a6e",
     "sdk/llm/src/config/routing.rs": "91977ea17f7248a42e1b5ef7621dc8d9b960c7e8023b71f986039297f611bad8",
-    "sdk/llm/src/lib.rs": "87a3403efa76351dca1a56d3c5414b5d6ae75550ccced78bf97142a5cd747be6",
+    "sdk/llm/src/lib.rs": "e9733265086349075f7cf40fb1dbb71444fd96206637cc7d3d9d3025945aa9b0",
     "sdk/llm/src/provider/image_generation.rs": "f69b5be00b2fde3a35b77cc251a07c1326255ee62aecaa3a44b87f583b8f6578",
     "sdk/llm/src/provider/mod.rs": "d112c2e35045f86ca73bce19c323051b8dd99629fbbfee165c5dcc572e5b21ca",
     "sdk/llm/src/provider/openai_compat.rs": "64c76f739b58fb9a913e1dad2bdb43df3916cb99874b60c11e326e03b38ca502",
-    "sdk/llm/src/provider/trait.rs": "07d493046eeb414c75d23f2e6a886d11d23a4075119368645fa256f80dc435ef",
-    "sdk/llm/src/stream/event.rs": "02af64cebedc5a18699a5be13b941bd1b978b14d6f813c8258156254347db13d",
+    "sdk/llm/src/provider/trait.rs": "cd5188a17547f94004a624a1c44b9db990ff8f0c68c6dc8c98f75917525b02c0",
+    "sdk/llm/src/stream/event.rs": "6db623e72fc6654fa070b732ee15cdb10cfb2db4c8fcdc54a07d732b83d3d5df",
     "sdk/transport/src/lib.rs": "49556fb6215b92f97ca37f06da60a2a93e7f1fab8522e777909b2d01f4765dfc"
   }
 }

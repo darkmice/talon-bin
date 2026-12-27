@@ -419,6 +419,127 @@ async fn admitted_binary_preserves_shared_store_callbacks_stream_and_cancel() {
     assert_eq!(stopped["activeTasks"], 0);
     assert_eq!(stopped["activeOperations"], 0);
 
+    // Custom model "chat" with >8K prompt must preserve initial user message using
+    // (1) ModelInfo.context_window (65536) fallback and (2) explicit .context_window(65536) override.
+    struct ContextWindowCheck {
+        model_window: u32,
+        calls: AtomicUsize,
+        saw_marker_on_turn2: std::sync::atomic::AtomicBool,
+    }
+    #[async_trait::async_trait]
+    impl LanguageModelProvider for ContextWindowCheck {
+        fn id(&self) -> &str {
+            "ctx-check"
+        }
+        fn display_name(&self) -> &str {
+            "Context window fixture"
+        }
+        fn models(&self) -> Vec<ModelInfo> {
+            vec![ModelInfo {
+                id: "chat".into(),
+                display_name: "Chat".into(),
+                vendor: "configured".into(),
+                family: "configured".into(),
+                version: "1".into(),
+                max_input_tokens: 60000,
+                max_output_tokens: 5536,
+                context_window: self.model_window,
+                input_price_per_m: 0.0,
+                output_price_per_m: 0.0,
+                capabilities: ModelCapabilities {
+                    tool_calling: true,
+                    agent_mode: true,
+                    ..Default::default()
+                },
+            }]
+        }
+        async fn complete(
+            &self,
+            request: CompletionRequest,
+            _cancel: CancellationToken,
+        ) -> Result<Pin<Box<dyn Stream<Item = StreamEvent> + Send>>, LlmError> {
+            let call = self.calls.fetch_add(1, Ordering::AcqRel);
+            if call == 0 {
+                Ok(Box::pin(stream::iter(vec![
+                    StreamEvent::ToolCallStart {
+                        tool_call_id: "cw-1".into(),
+                        tool_name: "host_lookup".into(),
+                    },
+                    StreamEvent::ToolCallComplete {
+                        tool_call_id: "cw-1".into(),
+                        tool_name: "host_lookup".into(),
+                        arguments: "{\"value\":\"中文\"}".into(),
+                    },
+                    StreamEvent::StreamEnd {
+                        finish_reason: FinishReason::ToolUse,
+                    },
+                ])))
+            } else {
+                let preserved = request.messages.iter().any(|m| {
+                    m.role == talon_llm::Role::User
+                        && m.content.as_text().contains("PRESERVE_USER_MARKER")
+                });
+                self.saw_marker_on_turn2.store(preserved, Ordering::Release);
+                Ok(Box::pin(stream::iter(vec![
+                    StreamEvent::TextDelta {
+                        text: "ctx ok".into(),
+                    },
+                    StreamEvent::StreamEnd {
+                        finish_reason: FinishReason::Stop,
+                    },
+                ])))
+            }
+        }
+    }
+    let large_prompt = format!("PRESERVE_USER_MARKER {}", "上下文保留校验".repeat(1200));
+    struct NoopTools;
+    impl ToolExecutor for NoopTools {
+        fn execute(
+            &self,
+            _name: &str,
+            _args: &serde_json::Value,
+        ) -> Pin<Box<dyn std::future::Future<Output = ToolResult> + Send + '_>> {
+            Box::pin(async { ToolResult::text("ctx lookup ok") })
+        }
+    }
+    for (session_id, model_window, explicit_window) in [
+        ("binary-context-window-model-info", 65536u32, None),
+        ("binary-context-window-explicit", 4096u32, Some(65536u32)),
+    ] {
+        let ctx_model = ContextWindowCheck {
+            model_window,
+            calls: AtomicUsize::new(0),
+            saw_marker_on_turn2: std::sync::atomic::AtomicBool::new(false),
+        };
+        let mut builder = AgentRunRequest::builder("chat", &large_prompt)
+            .session_id(session_id)
+            .max_tokens(65536)
+            .tools(vec![definition()])
+            .skills(SkillSelection::None)
+            .security(SecurityLevel::Relaxed)
+            .limits(ExecutionLimits {
+                max_iterations: Some(3),
+                max_tool_calls: Some(2),
+                max_duration: Some(Duration::from_secs(10)),
+                max_parallel_tool_calls: Some(1),
+            });
+        if let Some(window) = explicit_window {
+            builder = builder.context_window(window);
+        }
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let result = tokio::time::timeout(
+            Duration::from_secs(10),
+            runner.run(builder.build(), &ctx_model, &NoopTools, tx),
+        )
+        .await
+        .unwrap();
+        assert_eq!(result.finish_reason, "stop");
+        assert!(
+            ctx_model.saw_marker_on_turn2.load(Ordering::Acquire),
+            "user prompt must not be truncated for {session_id}"
+        );
+    }
+
     drop(runner);
     drop(tools);
     drop(db);

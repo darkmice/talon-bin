@@ -10,15 +10,15 @@
       "sourceMode": "git_commit",
       "srcSha256": "ab8641dcd1bbfe489297201743d5b8eb550bb85e7de159328f6f7b0acc3dd0be",
       "commit": "2a50521995216bd63fe45f93f51f8ced0656266a",
-      "manifestSha256": "54e4ab9947a08ee6543d13917be31a56a6aaa23358fe1d16921211bb2ab3c750"
+      "manifestSha256": "3dfd6e8853343276fb0c187691f3d578b3493d8109bb88965f67b5cd4e7ae449"
     },
     {
       "name": "talon-ai",
       "repository": "darkmice/talon-ai",
       "baseCommit": "fb9fc7fc63230427b8b2b04feb1d4d97a9dac936",
       "sourceMode": "git_commit",
-      "srcSha256": "c2abb2b9f8d4faa5e713322cd02e26fdb3a06763795169125ea29b0503bc36ed",
-      "commit": "39bf4abd60a16f6db601d377a3d5e4ae3ae0c36f",
+      "srcSha256": "c9b648fca018392ca33d104e9ed0cf25e904336c572b4320500fcd7547059da5",
+      "commit": "9152f63a820a2106188b2919ca941811b943e914",
       "manifestSha256": "8e3dc914c5b6b0d82f0532c40a707c46d88680240dc1af1f6265ea866c8575cb"
     },
     {
