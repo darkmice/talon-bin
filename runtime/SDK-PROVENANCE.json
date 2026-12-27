@@ -4,34 +4,34 @@
   "upstreamInputs": {
     "format": 1,
     "profile": "platform-host-v1",
-    "coreCommit": "160c8612717f9e313d3453a3d81bd0a941ae0ff0",
+    "coreCommit": "bd31a21cae04382bb74148d0da21105bfbbea732",
     "packages": [
       {
         "name": "talon-agent",
         "repository": "darkmice/talon-agent",
         "baseCommit": "f56557eac17876ab9988697ac702215ec52462b6",
         "sourceMode": "git_commit",
-        "srcSha256": "ab8641dcd1bbfe489297201743d5b8eb550bb85e7de159328f6f7b0acc3dd0be",
-        "commit": "2a50521995216bd63fe45f93f51f8ced0656266a",
-        "manifestSha256": "3dfd6e8853343276fb0c187691f3d578b3493d8109bb88965f67b5cd4e7ae449"
+        "srcSha256": "ffd0f10dffe9cd4f27c9a0ebfe22bf7c7c124d344a9f3d802bdb57f82f328482",
+        "commit": "c8d615995935d9263ba8c71a7230a59f1b386a4f",
+        "manifestSha256": "375b9680ded200253457df28fa1673a18a91836d66ff5436cec67986ba8965bc"
       },
       {
         "name": "talon-ai",
         "repository": "darkmice/talon-ai",
         "baseCommit": "fb9fc7fc63230427b8b2b04feb1d4d97a9dac936",
         "sourceMode": "git_commit",
-        "srcSha256": "c9b648fca018392ca33d104e9ed0cf25e904336c572b4320500fcd7547059da5",
-        "commit": "9152f63a820a2106188b2919ca941811b943e914",
-        "manifestSha256": "8e3dc914c5b6b0d82f0532c40a707c46d88680240dc1af1f6265ea866c8575cb"
+        "srcSha256": "b4d96f0ddf49aa780d2a1e0d0314db4400ffad0273e4d3f3c343d2238dfba609",
+        "commit": "1b1b42044972c233ff516ca08745f08bfd45e92d",
+        "manifestSha256": "3a56456128fb406d69da9c9a37d980deddb15803884cacbaa970cc08dbf2128c"
       },
       {
         "name": "talon-llm",
         "repository": "darkmice/talon-llm",
         "baseCommit": "7dbc24e8c723b4933ccbfa9831f7b18807318c64",
         "sourceMode": "git_commit",
-        "srcSha256": "16a35358c30fed9ca0ba1e0a5b2692cd75e2334f939202d61e65451a7d0d4ce4",
-        "commit": "fa1245a4420c5d8eed77b4469c1396a7404f78ae",
-        "manifestSha256": "aef5935cad0d3d32fd7b7e23eb90d58e111dc71774a6232ae80d09e52cf21a41"
+        "srcSha256": "cb4c3c99bedc21f8fa6d5d9a880339ad0e389a4f1df3a0905c37a0bff914b43c",
+        "commit": "128b0a1e769d883b6cbb17645ec6ad8cb0ed69b6",
+        "manifestSha256": "e6a6db4ba35360f90e1d7c2d4e5a6c23602805a7d58795b21c2ab90b600b1e03"
       }
     ]
   },
@@ -47,7 +47,7 @@
     "sdk/agent/src/tool/definition.rs": "c4b19f0f53c1cdfca12af3ae18dc5be6d3160f9a4d39c6404591c5660909e37c",
     "sdk/agent/src/tool/image.rs": "1ccddd06fcf5dd3ea0899756a439f7d904a875c0d172e390f986096ac545cad8",
     "sdk/agent/src/tool/mod.rs": "9240c98b294a688dd73f2c34cf82caf395264f766c04afa91bedeb5bfc5b3cd3",
-    "sdk/agent/tests/binary_profile.rs": "66c002391234eab6899fd4dfb31d538f4dd82bbe802e1f7374b56820df911345",
+    "sdk/agent/tests/binary_profile.rs": "088641b659847dd613eb8b3fcb6d5e380a009de691b009156caac02c8cf8dcb3",
     "sdk/agent/tests/native_provider.rs": "fc6d48f0f1ec765d9fdcb6b51ef297c62f9ae7cc8a7e0798ee97677fba99c7cd",
     "sdk/core/src/lib.rs": "57d8653fa85454d15bd9d04e5a88a966949656ac34b6676fe8694f128d79bc8b",
     "sdk/core/src/value.rs": "58ee97d4b172ce30dfd464cc8ce7d05d42434158e6ee8f55f637f1b6dfe64491",
