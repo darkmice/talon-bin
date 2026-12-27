@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "platform-host-v1",
-  "coreCommit": "82b3f5ec18f69eb99535235f3456d776763f42d4",
+  "coreCommit": "160c8612717f9e313d3453a3d81bd0a941ae0ff0",
   "packages": [
     {
       "name": "talon-agent",
@@ -10,7 +10,7 @@
       "sourceMode": "git_commit",
       "srcSha256": "ab8641dcd1bbfe489297201743d5b8eb550bb85e7de159328f6f7b0acc3dd0be",
       "commit": "2a50521995216bd63fe45f93f51f8ced0656266a",
-      "manifestSha256": "471e78f765eae56cc83341f2d9495eedf33dd2e73912935f0a8f3bc289db052e"
+      "manifestSha256": "54e4ab9947a08ee6543d13917be31a56a6aaa23358fe1d16921211bb2ab3c750"
     },
     {
       "name": "talon-ai",
@@ -19,7 +19,7 @@
       "sourceMode": "git_commit",
       "srcSha256": "c2abb2b9f8d4faa5e713322cd02e26fdb3a06763795169125ea29b0503bc36ed",
       "commit": "39bf4abd60a16f6db601d377a3d5e4ae3ae0c36f",
-      "manifestSha256": "51a3373759e332080972bbe8941e874b867e8aa7d8b3ccd63f921858cdb5801e"
+      "manifestSha256": "8e3dc914c5b6b0d82f0532c40a707c46d88680240dc1af1f6265ea866c8575cb"
     },
     {
       "name": "talon-llm",
@@ -28,7 +28,7 @@
       "sourceMode": "git_commit",
       "srcSha256": "16a35358c30fed9ca0ba1e0a5b2692cd75e2334f939202d61e65451a7d0d4ce4",
       "commit": "fa1245a4420c5d8eed77b4469c1396a7404f78ae",
-      "manifestSha256": "3df1b45f05a85267c7dfffcfaee67a0ae9e855bc0298e7701c86cc2b05a500cd"
+      "manifestSha256": "aef5935cad0d3d32fd7b7e23eb90d58e111dc71774a6232ae80d09e52cf21a41"
     }
   ]
 }

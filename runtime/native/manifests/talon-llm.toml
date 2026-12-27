@@ -17,7 +17,7 @@ readme = "README.md"
 
 [dependencies]
 # Core engine
-talon = { git = "https://github.com/darkmice/talon-core", rev = "82b3f5ec18f69eb99535235f3456d776763f42d4" }
+talon = { git = "https://github.com/darkmice/talon-core", rev = "160c8612717f9e313d3453a3d81bd0a941ae0ff0" }
 # 生成式 UI 块协议（围栏 + 流式解析），基座层信封
 talon-block = { git = "https://github.com/darkmice/talon-block", rev = "f35bb6d66972f3d6b099f2dfdd0141f800750e80" }
 

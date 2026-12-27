@@ -163,7 +163,7 @@ async fn admitted_binary_preserves_shared_store_callbacks_stream_and_cancel() {
         .expect("verified binary environment required; no skips or source fallback");
     assert_eq!(
         identity["core"]["git_commit"],
-        "82b3f5ec18f69eb99535235f3456d776763f42d4"
+        "160c8612717f9e313d3453a3d81bd0a941ae0ff0"
     );
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("db");
