@@ -1,5 +1,6 @@
 use super::*;
 use futures::{Stream, StreamExt};
+use serde::Deserialize;
 use std::pin::Pin;
 use talon_llm::{CompletionRequest, LanguageModelProvider, LlmError, ModelInfo, StreamEvent};
 
@@ -40,10 +41,9 @@ fn from_host(value: Value) -> LlmError {
 }
 
 pub(super) fn prepare(request: &Value) -> Result<Job> {
-    let config: talon_llm::config::ProviderConfig =
-        serde_json::from_value(request["config"].clone())?;
-    let models: Vec<ModelInfo> = serde_json::from_value(request["models"].clone())?;
-    let request: CompletionRequest = serde_json::from_value(request["request"].clone())?;
+    let config = talon_llm::config::ProviderConfig::deserialize(&request["config"])?;
+    let models = Vec::<ModelInfo>::deserialize(&request["models"])?;
+    let request = CompletionRequest::deserialize(&request["request"])?;
     Ok(Box::new(move |op| {
         Box::pin(async move {
             use talon_llm::provider::openai_compat::{
@@ -208,7 +208,7 @@ impl LanguageModelProvider for HostProvider {
                 let reply = tokio::select! {biased;_=cancel.cancelled()=>return None,reply=op.receive(&mut rx)=>reply};
                 match reply {
                     Ok(reply) if reply.done => None,
-                    Ok(reply) => match serde_json::from_value(reply.value["event"].clone()) {
+                    Ok(reply) => match StreamEvent::deserialize(&reply.value["event"]) {
                         Ok(event) => Some((event, (rx, op, cancel, id, false))),
                         Err(_) => Some((
                             StreamEvent::StreamError {

@@ -107,3 +107,57 @@ async fn callback_responses_are_correlated_single_terminal_and_drop_cancels_host
     );
     dispatch(json!({"action":"close","id":id})).unwrap();
 }
+
+#[test]
+fn provider_prepare_borrows_wire_json_with_arbitrary_precision_and_rejects_missing_fields() {
+    let raw_wire = br#"{
+        "config": {
+            "id": "openai",
+            "display_name": "OpenAI",
+            "api_base": "http://127.0.0.1:18080/v1",
+            "api_key": "sk-canary-test",
+            "models": ["gpt-4o"],
+            "protocol": "OpenAiCompatible",
+            "enabled": true,
+            "model_overrides": {},
+            "compat_hints": {"ratio": 0.250, "retries": 3}
+        },
+        "models": [{
+            "id": "gpt-4o",
+            "display_name": "GPT-4o",
+            "vendor": "openai",
+            "family": "gpt",
+            "version": "4o",
+            "max_input_tokens": 128000,
+            "max_output_tokens": 16384,
+            "context_window": 128000,
+            "input_price_per_m": 2.50,
+            "output_price_per_m": 1e1,
+            "capabilities": {
+                "vision": true,
+                "tool_calling": true,
+                "agent_mode": true,
+                "thinking": false,
+                "file_input": false,
+                "image_generation": false,
+                "edit_tools": []
+            }
+        }],
+        "request": {
+            "model": "gpt-4o",
+            "messages": [{"role": "user", "content": "hello"}],
+            "tools": [],
+            "max_tokens": 1024,
+            "temperature": 0.70,
+            "stream": true
+        }
+    }"#;
+    let payload: Value = serde_json::from_slice(raw_wire).unwrap();
+    assert!(provider::prepare(&payload).is_ok());
+
+    let err = provider::prepare(&json!({"config": payload["config"], "models": []}))
+        .err()
+        .expect("missing request field must fail");
+    assert_eq!(err.code, "invalid_request");
+    assert!(!err.message.contains("sk-canary-test"));
+}
