@@ -9,7 +9,7 @@
 name = "talon-ai"
 version = "0.1.2"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.85"
 description = "AI-Native engine extension for Talon: Session, Context, Memory, RAG, Agent, Intent, Trace, Embedding Cache"
 license = "Commercial"
 publish = false

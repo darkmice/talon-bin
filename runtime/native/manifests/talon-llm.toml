@@ -9,7 +9,7 @@
 name = "talon-llm"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.85"
 description = "Unified LLM calling engine for Talon ecosystem: multi-provider, streaming events, model routing, cost metering"
 license = "Commercial"
 publish = false

@@ -11,27 +11,27 @@
         "repository": "darkmice/talon-agent",
         "baseCommit": "f56557eac17876ab9988697ac702215ec52462b6",
         "sourceMode": "git_commit",
-        "srcSha256": "23bc780f747ee6aac6ec0d91f6214f05086c987500cd1c4da1255c36ecec2ad7",
-        "commit": "df0caabc188f3a9519caea6562c6ac43ca9349f0",
-        "manifestSha256": "d8cf6c6a5c3dbe9907dcedffd701e94a7b81c1ce1581778c690ce7f228dfeb45"
+        "srcSha256": "ab8641dcd1bbfe489297201743d5b8eb550bb85e7de159328f6f7b0acc3dd0be",
+        "commit": "2a50521995216bd63fe45f93f51f8ced0656266a",
+        "manifestSha256": "471e78f765eae56cc83341f2d9495eedf33dd2e73912935f0a8f3bc289db052e"
       },
       {
         "name": "talon-ai",
         "repository": "darkmice/talon-ai",
         "baseCommit": "fb9fc7fc63230427b8b2b04feb1d4d97a9dac936",
         "sourceMode": "git_commit",
-        "srcSha256": "764bac0c05472495970eac5311afb32e56fe22a323c4f43f73401b2db1b26ad5",
-        "commit": "61f8b6e3a0136126f80eac3ff338a7107ad18f48",
-        "manifestSha256": "52f5a0d739644c2e8003292111a656b75526a8e5c15c4eadf113bf008c73be55"
+        "srcSha256": "c2abb2b9f8d4faa5e713322cd02e26fdb3a06763795169125ea29b0503bc36ed",
+        "commit": "39bf4abd60a16f6db601d377a3d5e4ae3ae0c36f",
+        "manifestSha256": "51a3373759e332080972bbe8941e874b867e8aa7d8b3ccd63f921858cdb5801e"
       },
       {
         "name": "talon-llm",
         "repository": "darkmice/talon-llm",
         "baseCommit": "7dbc24e8c723b4933ccbfa9831f7b18807318c64",
         "sourceMode": "git_commit",
-        "srcSha256": "fc75d9e3017d7b610c48a876e52f59bf2f5bc59f47553beadab5825badf401c6",
-        "commit": "264af9c03d53754f0b3d85a26030cb4b626e32ff",
-        "manifestSha256": "77430c485d5171f4e2e9576de56f4d13acff9f4fd2701c99b4de6b8e4433e21f"
+        "srcSha256": "16a35358c30fed9ca0ba1e0a5b2692cd75e2334f939202d61e65451a7d0d4ce4",
+        "commit": "fa1245a4420c5d8eed77b4469c1396a7404f78ae",
+        "manifestSha256": "3df1b45f05a85267c7dfffcfaee67a0ae9e855bc0298e7701c86cc2b05a500cd"
       }
     ]
   },

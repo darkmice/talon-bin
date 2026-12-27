@@ -8,7 +8,7 @@
 name = "talon-agent"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.85"
 description = "Agent runtime for Talon ecosystem: Agent = Memory + Soul + Execution Loop. Single/Team orchestration, security engine, sandbox execution."
 license = "Commercial"
 publish = false
@@ -77,7 +77,7 @@ libc = "0.2"
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 tempfile = "3"
-reqwest = { version = "0.12", features = ["json"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 criterion = { version = "0.5", features = ["async_tokio"] }
 
 
