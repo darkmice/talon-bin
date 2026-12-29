@@ -44,7 +44,12 @@ def build(args, lock):
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / (prefix + ".tar.gz")).write_bytes(archive_bytes)
     manifest = identity(lock, args.talon_bin_commit, args.platform)
-    manifest["build"] = {"command": ["cargo", "build", "--locked", "--release", "--lib", "--bin", "talon"],
+    server_build_cmd = (
+        ["cargo", "build", "--locked", "--release", "--bin", "talon"]
+        if (args.core_root / "crates/talon-ffi/Cargo.toml").is_file()
+        else ["cargo", "build", "--locked", "--release", "--lib", "--bin", "talon"]
+    )
+    manifest["build"] = {"command": server_build_cmd,
                          "rust_toolchain": lock["build"]["rust_toolchain"], "workflow_run_id": args.run_id}
     manifest["archive"] = {"path": prefix + ".tar.gz", "sha256": digest(archive_bytes), "size": len(archive_bytes)}
     manifest["files"] = [{"path": name, "sha256": digest(data), "size": len(data)} for name, data in sorted(entries.items())]
@@ -65,7 +70,11 @@ def verify(args, lock):
     release.run("openssl", "pkeyutl", "-verify", "-pubin", "-inkey", str(args.public_key),
                 "-rawin", "-in", str(args.manifest), "-sigfile", str(args.signature))
     build_record = manifest["build"]
-    if set(build_record) != {"command", "rust_toolchain", "workflow_run_id"} or build_record["command"] != ["cargo", "build", "--locked", "--release", "--lib", "--bin", "talon"] or build_record["rust_toolchain"] != lock["build"]["rust_toolchain"] or not str(build_record["workflow_run_id"]).isdigit():
+    allowed_server_commands = (
+        ["cargo", "build", "--locked", "--release", "--lib", "--bin", "talon"],
+        ["cargo", "build", "--locked", "--release", "--bin", "talon"],
+    )
+    if set(build_record) != {"command", "rust_toolchain", "workflow_run_id"} or build_record["command"] not in allowed_server_commands or build_record["rust_toolchain"] != lock["build"]["rust_toolchain"] or not str(build_record["workflow_run_id"]).isdigit():
         raise release.ReleaseError("server build identity differs from the release contract")
     archive = manifest["archive"]
     prefix = "talon-core-server-" + args.platform

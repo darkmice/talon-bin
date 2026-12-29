@@ -87,7 +87,12 @@
         "target": {"type": "string", "minLength": 1},
         "rustc": {"type": "string", "minLength": 1},
         "cargo": {"type": "string", "minLength": 1},
-        "command": {"const": ["build", "--locked", "--release", "--lib"]},
+        "command": {
+          "enum": [
+            ["build", "--locked", "--release", "--lib"],
+            ["build", "--locked", "--release", "--manifest-path", "crates/talon-ffi/Cargo.toml", "--target-dir", "target"]
+          ]
+        },
         "reproducibility": {"type": "string", "minLength": 1}
       },
       "additionalProperties": false

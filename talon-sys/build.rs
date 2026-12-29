@@ -236,12 +236,24 @@ fn try_build_local_source(
         }
     }
 
+    let ffi_wrapper_manifest = bundle_dir.join("crates/talon-ffi/Cargo.toml");
+    let build_manifest = if ffi_wrapper_manifest.exists() {
+        println!("cargo:rerun-if-changed={}", ffi_wrapper_manifest.display());
+        println!(
+            "cargo:rerun-if-changed={}",
+            bundle_dir.join("crates/talon-ffi/src").display()
+        );
+        ffi_wrapper_manifest
+    } else {
+        bundle_manifest.clone()
+    };
+
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let mut command = Command::new(cargo);
     command
         .arg("build")
         .arg("--manifest-path")
-        .arg(&bundle_manifest)
+        .arg(&build_manifest)
         .arg("--locked")
         .arg("--lib")
         .arg("--target")

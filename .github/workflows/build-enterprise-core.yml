@@ -189,7 +189,12 @@ jobs:
           test -z "$(git status --porcelain=v1)"
           SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
           export SOURCE_DATE_EPOCH
-          cargo build --locked --release --lib --bin talon --target '${{ matrix.triple }}'
+          if [[ -f crates/talon-ffi/Cargo.toml ]]; then
+            cargo build --locked --release --manifest-path crates/talon-ffi/Cargo.toml --target-dir target --target '${{ matrix.triple }}'
+            cargo build --locked --release --bin talon --target '${{ matrix.triple }}'
+          else
+            cargo build --locked --release --lib --bin talon --target '${{ matrix.triple }}'
+          fi
           cargo metadata --locked --format-version 1 > "$RUNNER_TEMP/cargo-metadata.json"
 
       - name: Stage required Core files without silent fallbacks

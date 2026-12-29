@@ -311,8 +311,12 @@ def validate_lock(lock: dict[str, Any], allow_gated: bool) -> None:
     build = require_exact_keys(lock["build"], {"rust_toolchain", "cargo_args", "reproducibility"}, "build")
     if not isinstance(build["rust_toolchain"], str) or not TOOLCHAIN_RE.fullmatch(build["rust_toolchain"]):
         raise ReleaseError("build.rust_toolchain must be an exact stable X.Y.Z version")
-    if build["cargo_args"] != ["build", "--locked", "--release", "--lib"]:
-        raise ReleaseError("build.cargo_args must be build --locked --release --lib")
+    allowed_cargo_args = (
+        ["build", "--locked", "--release", "--lib"],
+        ["build", "--locked", "--release", "--manifest-path", "crates/talon-ffi/Cargo.toml", "--target-dir", "target"],
+    )
+    if build["cargo_args"] not in allowed_cargo_args:
+        raise ReleaseError("build.cargo_args must be an approved Enterprise locked build command")
     if not isinstance(build["reproducibility"], str) or not build["reproducibility"]:
         raise ReleaseError("build.reproducibility must be non-empty")
     targets = lock.get("targets")
@@ -920,6 +924,16 @@ def command_build(args: argparse.Namespace) -> None:
         expected_core=lock["core"],
     )
     epoch = validate_source(lock, args.core_root)
+    has_ffi_crate = (args.core_root / "crates/talon-ffi/Cargo.toml").is_file()
+    expected_cargo_args = (
+        ["build", "--locked", "--release", "--manifest-path", "crates/talon-ffi/Cargo.toml", "--target-dir", "target"]
+        if has_ffi_crate
+        else ["build", "--locked", "--release", "--lib"]
+    )
+    if lock["build"]["cargo_args"] != expected_cargo_args:
+        raise ReleaseError(
+            f"lock build.cargo_args {lock['build']['cargo_args']!r} does not match core layout (expected {expected_cargo_args!r})"
+        )
     target = target_for(lock, args.platform)
     core_build_manifest = load_json(args.core_build_manifest)
     validate_core_build_manifest(core_build_manifest, lock, target)
@@ -1103,7 +1117,11 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
     build = require_exact_keys(manifest["build"], {"source", "workflow_run_id", "runner", "target", "rustc", "cargo", "command", "reproducibility"}, "build")
     if any(not isinstance(build[name], str) or not build[name] for name in ("source", "workflow_run_id", "runner", "target", "rustc", "cargo", "reproducibility")):
         raise ReleaseError("build identity is incomplete")
-    if build["command"] != ["build", "--locked", "--release", "--lib"]:
+    allowed_build_commands = (
+        ["build", "--locked", "--release", "--lib"],
+        ["build", "--locked", "--release", "--manifest-path", "crates/talon-ffi/Cargo.toml", "--target-dir", "target"],
+    )
+    if build["command"] not in allowed_build_commands:
         raise ReleaseError("build command is not the Enterprise locked build")
     artifact = require_exact_keys(manifest["artifact"], {"kind", "platform", "archive", "files"}, "artifact")
     if artifact["kind"] not in {"talon-core-native-library", "talon-core-native-runtime"}:

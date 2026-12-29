@@ -282,7 +282,13 @@ jobs:
       - name: Build Talon Core (cargo)
         if: matrix.use_cross != true
         working-directory: superclaw-db
-        run: cargo build --release --lib --target ${{ matrix.target }}
+        shell: bash
+        run: |
+          if [ -f crates/talon-ffi/Cargo.toml ]; then
+            cargo build --release --manifest-path crates/talon-ffi/Cargo.toml --target-dir target --target ${{ matrix.target }}
+          else
+            cargo build --release --lib --target ${{ matrix.target }}
+          fi
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
           MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -290,7 +296,13 @@ jobs:
       - name: Build Talon Core (cross)
         if: matrix.use_cross == true
         working-directory: superclaw-db
-        run: cross build --release --lib --target ${{ matrix.target }}
+        shell: bash
+        run: |
+          if [ -f crates/talon-ffi/Cargo.toml ]; then
+            cross build --release --manifest-path crates/talon-ffi/Cargo.toml --target-dir target --target ${{ matrix.target }}
+          else
+            cross build --release --lib --target ${{ matrix.target }}
+          fi
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
 
